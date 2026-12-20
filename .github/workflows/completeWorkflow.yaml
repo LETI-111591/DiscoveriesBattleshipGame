@@ -2,7 +2,8 @@ name: Complete CI/CD Pipeline
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -12,78 +13,70 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Fazer checkout do código
+      # 1. Checkout do código
       - name: Checkout code
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # Necessário para a análise do SonarQube
+          fetch-depth: 0
 
-      # 2. Configurar Java e verificar dependências
-      - name: Set up JDK 21
+      # 2. Configurar Java
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
-          java-version: '21'
+          java-version: '17'
           distribution: 'temurin'
           cache: maven
 
+      # 3. Verificar dependências
       - name: Verify dependencies
         run: mvn dependency:resolve
 
-      # 3. Compilar o projeto
+      # 4. Compilar o projeto
       - name: Compile project
         run: mvn clean compile
 
-      # 4. Executar os testes unitários
+      # 5. Executar testes unitários
       - name: Run unit tests
         run: mvn test
 
-      # 5. Validar a qualidade do código no SonarQube Cloud
+      # 6. Validar qualidade do código
       - name: SonarQube Cloud Scan
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=SEU_PROJECT_KEY -Dsonar.organization=SEU_ORG
+        run: |
+          mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+            -Dsonar.host.url=https://sonarcloud.io \
+            -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }} \
+            -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }} \
+            -Dsonar.qualitygate.wait=true
 
-      # 6. Construir o ficheiro .jar (para o Dockerfile)
+      # 7. Construir o JAR
       - name: Package JAR
         run: mvn package -DskipTests
 
-      # 7. Construir e publicar a imagem no Docker Hub
+      # 8. Autenticação no Docker Hub
       - name: Log in to Docker Hub
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
+      # 9. Construir e publicar a imagem Docker
       - name: Build and push Docker image
-        uses: docker/build-push-action@v5
+        uses: docker/build-push-action@v6
         with:
           context: .
           push: true
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/battleship-game:latest
 
-      # 8. Atualizar a documentação no GitHub Pages
+      # 10. Gerar documentação
       - name: Build Maven Site
         run: mvn site
 
+      # 11. Publicar documentação
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./docs
-```[cite: 5, 6]
-
----
-
-### Passo 3: Configurar os *Secrets* e depurar a pipeline
-Para que os passos do **SonarQube Cloud** e do **Docker Hub** não falhem quando a pipeline correr, confirma em **Settings → Secrets and variables → Actions** que existem estes *Secrets*:
-* `SONAR_TOKEN` (e substitui `SEU_PROJECT_KEY` e `SEU_ORG` no YAML pelos valores do vosso projeto no SonarQube Cloud).
-* `DOCKERHUB_USERNAME` e `DOCKERHUB_TOKEN` (assim que o teu colega criar a conta do Docker Hub).
-
-*Nota:* Como a ficha avisa, é muito normal a primeira execução no separador **Actions** do GitHub falhar em algum passo (por exemplo, nome do `Dockerfile`, *secrets* em falta, ou pasta `./docs` vs `./target/site` no `mvn site`). Vai ao separador **Actions**, clica na execução que falhou e lê o erro no passo a vermelho.
-
-<ElicitationsGroup message="Se precisares de ajuda para afinar a pipeline:">
-  <Elicitation label="Ainda não tenho SonarQube" query="Como faço para configurar o SonarQube Cloud e obter o SONAR_TOKEN, projectKey e organization?"/>
-  <Elicitation label="Deu erro no GitHub Actions" query="Fiz push do completeWorkflow.yaml mas deu erro no separador Actions. O que devo verificar?"/>
-  <Elicitation label="Ativar Dependabot passo a passo" query="Onde exatamente encontro o Dependabot e o Code scanning no repositório do GitHub?"/>
-</ElicitationsGroup>
+          publish_dir: ./target/site
