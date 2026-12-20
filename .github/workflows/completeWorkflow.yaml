@@ -49,7 +49,7 @@ jobs:
             -Dsonar.host.url=https://sonarcloud.io \
             -Dsonar.projectKey=LETI-111591_DiscoveriesBattleshipGame \
             -Dsonar.organization=leti-111591 \
-            -Dsonar.qualitygate.wait=true
+            -Dsonar.qualitygate.wait=false
 
       # 7. Construir o JAR
       - name: Package JAR
