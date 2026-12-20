@@ -39,16 +39,16 @@ jobs:
       - name: Run unit tests
         run: mvn test
 
-      # 6. Validar qualidade do código no SonarQube Cloud
+      # 6. Validar qualidade no SonarQube Cloud (Quality Gate)
       - name: SonarQube Cloud Scan
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: |
-          mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+          mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
             -Dsonar.host.url=https://sonarcloud.io \
-            -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }} \
-            -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }} \
+            -Dsonar.projectKey=LETI-111591_DiscoveriesBattleshipGame \
+            -Dsonar.organization=leti-111591 \
             -Dsonar.qualitygate.wait=true
 
       # 7. Construir o JAR
@@ -77,10 +77,12 @@ jobs:
           mvn site
           cp /tmp/custom-index.html docs/index.html
 
-      # 11. Publicar documentação no GitHub Pages (ramo gh-pages)
-      - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./docs
-          publish_branch: gh-pages
+      # 11. Atualizar GitHub Pages no branch main (pasta docs)
+      - name: Update GitHub Pages docs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs
+          git diff --staged --quiet || git commit -m "Update GitHub Pages documentation [skip ci]"
+          git pull --rebase
+          git push
