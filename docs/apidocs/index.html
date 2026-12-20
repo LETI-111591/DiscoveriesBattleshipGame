@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Discoveries Battleship Game — LETI ISCTE</title>
+    <style>
+        :root {
+            --bg: #061826;
+            --bg-soft: #0a2540;
+            --card: rgba(13, 59, 102, 0.55);
+            --border: rgba(0, 180, 216, 0.25);
+            --text: #e6f1ff;
+            --muted: #9fb3c8;
+            --accent: #00b4d8;
+            --accent-2: #f4d35e;
+            --danger: #ff6b6b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: radial-gradient(circle at top, #0d3b66 0%, var(--bg) 55%);
+            color: var(--text);
+            line-height: 1.65;
+            min-height: 100vh;
+        }
+
+        a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: 0 auto;
+            padding: 0 1.25rem;
+        }
+
+        /* NAV */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            backdrop-filter: blur(10px);
+            background: rgba(6, 24, 38, 0.8);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.9rem 0;
+            gap: 1rem;
+        }
+
+        .brand {
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: var(--text);
+            font-size: 1.05rem;
+        }
+
+        .brand span {
+            color: var(--accent-2);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.2rem;
+            font-size: 0.92rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: var(--muted);
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        /* HERO */
+        header.hero {
+            padding: 4.5rem 0 3rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero h1 {
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            line-height: 1.15;
+            margin-bottom: 0.8rem;
+            background: linear-gradient(90deg, #ffffff, var(--accent), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            color: var(--muted);
+            max-width: 680px;
+            margin: 0 auto 1.5rem;
+            font-size: 1.08rem;
+        }
+
+        .badges {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .badge {
+            background: rgba(0, 180, 216, 0.12);
+            border: 1px solid var(--border);
+            color: var(--accent);
+            padding: 0.28rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.7rem 1.25rem;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s;
+            border: 1px solid transparent;
+        }
+
+        .btn:hover {
+            text-decoration: none;
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #0077b6);
+            color: #04131f;
+            box-shadow: 0 6px 20px rgba(0, 180, 216, 0.28);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--border);
+            color: var(--text);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--accent-2), #e0a800);
+            color: #1b1500;
+            box-shadow: 0 6px 20px rgba(244, 211, 94, 0.22);
+        }
+
+        /* SECTIONS */
+        section {
+            padding: 1.2rem 0 1.6rem;
+        }
+
+        .section-title {
+            font-size: 1.35rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #fff;
+        }
+
+        .section-title::before {
+            content: "";
+            width: 4px;
+            height: 1.25rem;
+            background: var(--accent);
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        }
+
+        .grid-4 {
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.25rem;
+            backdrop-filter: blur(6px);
+            box-shadow: 0 8px 26px rgba(0, 0, 0, 0.22);
+        }
+
+        .card h3 {
+            color: var(--accent-2);
+            font-size: 1.05rem;
+            margin-bottom: 0.45rem;
+        }
+
+        .card p,
+        .card li {
+            color: var(--muted);
+            font-size: 0.94rem;
+        }
+
+        ul {
+            padding-left: 1.15rem;
+        }
+
+        li {
+            margin-bottom: 0.35rem;
+        }
+
+        /* SHIPS */
+        .ship-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 135px;
+            border-top: 3px solid var(--accent);
+        }
+
+        .ship-card .icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .ship-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.7rem;
+            font-size: 0.82rem;
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        /* CODE */
+        pre {
+            background: #04101b;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.9rem 1rem;
+            overflow-x: auto;
+            color: #90e0ef;
+            font-size: 0.86rem;
+            margin-top: 0.7rem;
+        }
+
+        code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+
+        /* TEAM */
+        .member {
+            text-align: center;
+            padding: 1rem 0.75rem;
+        }
+
+        .member .num {
+            display: inline-block;
+            background: rgba(0, 180, 216, 0.15);
+            color: var(--accent);
+            font-family: monospace;
+            font-weight: 700;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            margin-bottom: 0.45rem;
+        }
+
+        .member .name {
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        footer {
+            margin-top: 2.5rem;
+            padding: 1.5rem 0 2rem;
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.88rem;
+            border-top: 1px solid var(--border);
+        }
+
+        @media (max-width: 640px) {
+            .nav-links {
+                display: none;
+            }
+            header.hero {
+                padding: 3rem 0 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="container nav-inner">
+        <div class="brand">⚓ <span>Discoveries</span> Battleship</div>
+        <div class="nav-links">
+            <a href="#sobre">Sobre</a>
+            <a href="#navios">Navios</a>
+            <a href="#executar">Executar</a>
+            <a href="#equipa">Equipa</a>
+            <a href="apidocs/">Javadoc</a>
+        </div>
+    </div>
+</nav>
+
+<header class="hero">
+    <div class="container">
+        <h1>Discoveries Battleship Game</h1>
+        <p>
+            Jogo de Batalha Naval inspirado na época dos Descobrimentos, desenvolvido em Java
+            17 para a unidade curricular de Engenharia de Software — LETI, ISCTE.
+        </p>
+        <div class="badges">
+            <span class="badge">Java 17</span>
+            <span class="badge">Maven</span>
+            <span class="badge">JUnit 6</span>
+            <span class="badge">Docker</span>
+            <span class="badge">GitHub Actions</span>
+            <span class="badge">Log4j 2</span>
+        </div>
+        <div class="actions">
+            <a class="btn btn-primary" href="apidocs/">📘 Ver Javadoc</a>
+            <a class="btn btn-secondary" href="https://github.com/LETI-111591/DiscoveriesBattleshipGame" target="_blank" rel="noopener">💻 GitHub</a>
+            <a class="btn btn-gold" href="https://hub.docker.com/r/umumumcinconoveum/battleship-game" target="_blank" rel="noopener">🐳 Docker Hub</a>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+
+    <section id="sobre">
+        <h2 class="section-title">Regras &amp; Objetivo</h2>
+        <div class="grid grid-2">
+            <div class="card">
+                <h3>🎯 Objetivo</h3>
+                <p>
+                    Batalha Naval para dois jogadores. Cada jogador coloca os seus navios no tabuleiro
+                    e tenta afundar toda a frota adversária antes que os seus próprios navios sejam destruídos.
+                </p>
+            </div>
+            <div class="card">
+                <h3>🗺️ Tabuleiro</h3>
+                <ul>
+                    <li><strong>Tabuleiro próprio:</strong> posicionamento dos navios (10×10).</li>
+                    <li><strong>Tabuleiro de ataque:</strong> registo dos disparos efetuados.</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>🔄 Turnos</h3>
+                <ul>
+                    <li>Escolher uma coordenada (ex.: <code>E7</code>).</li>
+                    <li>O adversário verifica o resultado: <strong>Água</strong>, <strong>Atingido</strong> ou <strong>Afundado</strong>.</li>
+                    <li>O resultado é registado no tabuleiro de ataque.</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>🏁 Vitória</h3>
+                <p>
+                    Ganha o primeiro jogador que conseguir afundar todos os navios do adversário.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section id="navios">
+        <h2 class="section-title">Tipos de Navios</h2>
+        <div class="grid grid-4">
+            <div class="card ship-card">
+                <div>
+                    <div class="icon">🛳️</div>
+                    <h3>Galeão — Porta-aviões</h3>
+                    <p>Embarcação de grande porte inspirada nos galeões dos Descobrimentos.</p>
+                </div>
+                <div class="ship-meta">
+                    <span>5 casas</span>
+                    <span>1 por jogador</span>
+                </div>
+            </div>
+
+            <div class="card ship-card">
+                <div>
+                    <div class="icon">⛵</div>
+                    <h3>Fragata</h3>
+                    <p>Navio de guerra rápido com capacidade de combate a longa distância.</p>
+                </div>
+                <div class="ship-meta">
+                    <span>4 casas</span>
+                    <span>1 por jogador</span>
+                </div>
+            </div>
+
+            <div class="card ship-card">
+                <div>
+                    <div class="icon">🚢</div>
+                    <h3>Nau</h3>
+                    <p>Grande navio de transporte e comércio adaptado para combate.</p>
+                </div>
+                <div class="ship-meta">
+                    <span>3 casas</span>
+                    <span>2 por jogador</span>
+                </div>
+            </div>
+
+            <div class="card ship-card">
+                <div>
+                    <div class="icon">⛴️</div>
+                    <h3>Caravela</h3>
+                    <p>Embarcação ágil e rápida, essencial na expansão marítima portuguesa.</p>
+                </div>
+                <div class="ship-meta">
+                    <span>3 casas</span>
+                    <span>3 por jogador</span>
+                </div>
+            </div>
+
+            <div class="card ship-card">
+                <div>
+                    <div class="icon">🛶</div>
+                    <h3>Barca — Submarino</h3>
+                    <p>Pequena embarcação de apoio, ocupa apenas uma casa no tabuleiro.</p>
+                </div>
+                <div class="ship-meta">
+                    <span>1 casa</span>
+                    <span>4 por jogador</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="executar">
+        <h2 class="section-title">Como Executar</h2>
+        <div class="grid grid-2">
+            <div class="card">
+                <h3>🐳 Via Docker Hub</h3>
+                <p>Descarrega e executa a imagem publicada automaticamente pela pipeline de CI/CD:</p>
+                <pre><code>docker pull umumumcinconoveum/battleship-game:latest
+docker run --rm -it umumumcinconoveum/battleship-game:latest</code></pre>
+            </div>
+            <div class="card">
+                <h3>☕ Via Maven (local)</h3>
+                <p>Compila o projeto, corre os testes e gera o JAR executável:</p>
+                <pre><code>mvn clean package
+java -jar target/Battleship-1.0-SNAPSHOT.jar</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <section id="equipa">
+        <h2 class="section-title">Equipa</h2>
+        <div class="grid grid-4">
+            <div class="card member">
+                <span class="num">122637</span>
+                <div class="name">Daniel Sequeira</div>
+            </div>
+            <div class="card member">
+                <span class="num">111591</span>
+                <div class="name">Manuel Pereira</div>
+            </div>
+            <div class="card member">
+                <span class="num">129789</span>
+                <div class="name">José Salvação</div>
+            </div>
+            <div class="card member">
+                <span class="num">129807</span>
+                <div class="name">Martim Fonseca</div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <div class="container">
+        <p>© 2026 — Grupo LETI-111591 · Engenharia de Software · ISCTE</p>
+        <p style="margin-top:0.35rem;">
+            <a href="apidocs/">Javadoc</a> ·
+            <a href="https://github.com/LETI-111591/DiscoveriesBattleshipGame" target="_blank" rel="noopener">GitHub</a> ·
+            <a href="https://hub.docker.com/r/umumumcinconoveum/battleship-game" target="_blank" rel="noopener">Docker Hub</a>
+        </p>
+    </div>
+</footer>
+
+</body>
+</html>

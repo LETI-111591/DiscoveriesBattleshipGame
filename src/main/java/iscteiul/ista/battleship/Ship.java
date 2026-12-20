@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * Classe abstrata que serve de base para todos os tipos de navios do jogo.
  * Implementa a interface {@link IShip} e gere o estado, posições e interações dos navios.
- * 
+ *
  * @author Iscte / ISTA
  */
 public abstract class Ship implements IShip {
@@ -23,10 +23,10 @@ public abstract class Ship implements IShip {
 
     /**
      * Método fábrica (Factory) para criar instâncias de navios com base no tipo especificado.
-     * 
-     * @ o tipo de navio a ser criado (ex: barca, caravela, nau, fragata, galeao)
-     * @ bearing a orientação do navio no tabuleiro
-     * @ pos a posição inicial do navio
+     *
+     * @param shipKind o tipo de navio a ser criado (ex: barca, caravela, nau, fragata, galeao)
+     * @param bearing a orientação do navio no tabuleiro
+     * @param pos a posição inicial do navio
      * @return uma nova instância da subclasse de {@link Ship} correspondente, ou null se o tipo for inválido
      */
     static Ship buildShip(String shipKind, Compass bearing, Position pos) {
@@ -53,19 +53,17 @@ public abstract class Ship implements IShip {
         return s;
     }
 
-
     private String category;
     private Compass bearing;
     private IPosition pos;
     protected List<IPosition> positions;
 
-
     /**
      * Construtor para inicializar um navio com a sua categoria, orientação e posição base.
-     * 
-     * @category a categoria ou nome do navio
-     * @bearing a orientação/direção do navio
-     * @pos a posição inicial de referência do navio
+     *
+     * @param category a categoria ou nome do navio
+     * @param bearing a orientação/direção do navio
+     * @param pos a posição inicial de referência do navio
      */
     public Ship(String category, Compass bearing, IPosition pos) {
         assert bearing != null;
@@ -79,7 +77,7 @@ public abstract class Ship implements IShip {
 
     /**
      * Obtém a categoria do navio.
-     * 
+     *
      * @return a categoria em formato String
      */
     @Override
@@ -89,7 +87,7 @@ public abstract class Ship implements IShip {
 
     /**
      * Obtém a lista de todas as posições ocupadas pelo navio no tabuleiro.
-     * 
+     *
      * @return a lista de posições do navio
      */
     public List<IPosition> getPositions() {
@@ -98,7 +96,7 @@ public abstract class Ship implements IShip {
 
     /**
      * Obtém a posição inicial de referência do navio.
-     * 
+     *
      * @return a posição de origem
      */
     @Override
@@ -108,7 +106,7 @@ public abstract class Ship implements IShip {
 
     /**
      * Obtém a orientação atual do navio.
-     * 
+     *
      * @return a orientação (direção cardinal)
      */
     @Override
@@ -118,7 +116,7 @@ public abstract class Ship implements IShip {
 
     /**
      * Verifica se o navio ainda se encontra a flutuar (ou seja, se tem pelo menos uma parte por atingir).
-     * 
+     *
      * @return true se ainda tiver partes flutuantes, false caso contrário (afundado)
      */
     @Override
@@ -131,7 +129,7 @@ public abstract class Ship implements IShip {
 
     /**
      * Obtém a coordenada da linha mais acima (topo) ocupada pelo navio.
-     * 
+     *
      * @return o índice da linha superior
      */
     @Override
@@ -145,7 +143,7 @@ public abstract class Ship implements IShip {
 
     /**
      * Obtém a coordenada da linha mais abaixo (fundo) ocupada pelo navio.
-     * 
+     *
      * @return o índice da linha inferior
      */
     @Override
@@ -159,7 +157,7 @@ public abstract class Ship implements IShip {
 
     /**
      * Obtém a coordenada da coluna mais à esquerda ocupada pelo navio.
-     * 
+     *
      * @return o índice da coluna esquerda
      */
     @Override
@@ -173,7 +171,7 @@ public abstract class Ship implements IShip {
 
     /**
      * Obtém a coordenada da coluna mais à direita ocupada pelo navio.
-     * 
+     *
      * @return o índice da coluna direita
      */
     @Override
@@ -187,8 +185,8 @@ public abstract class Ship implements IShip {
 
     /**
      * Verifica se o navio ocupa uma determinada posição no tabuleiro.
-     * 
-     * @pos a posição a verificar
+     *
+     * @param pos a posição a verificar
      * @return true se o navio ocupar essa posição, false caso contrário
      */
     @Override
@@ -203,8 +201,8 @@ public abstract class Ship implements IShip {
 
     /**
      * Verifica se este navio está demasiado próximo de outro navio (regrando impedimento de toque entre frotas).
-     * 
-     * @other o outro navio a verificar
+     *
+     * @param other o outro navio a verificar
      * @return true se estiver adjacente/demasiado perto, false caso contrário
      */
     @Override
@@ -221,8 +219,8 @@ public abstract class Ship implements IShip {
 
     /**
      * Verifica se este navio está demasiado próximo de uma determinada posição.
-     * 
-     * @pos a posição a testar
+     *
+     * @param pos a posição a testar
      * @return true se estiver adjacente, false caso contrário
      */
     @Override
@@ -233,12 +231,11 @@ public abstract class Ship implements IShip {
         return false;
     }
 
-
     /**
      * Executa uma ação de disparo sobre o navio numa dada posição.
      * Se a posição coincidir com uma parte do navio, essa parte é marcada como atingida.
-     * 
-     * @pos a posição onde foi efetuado o tiro
+     *
+     * @param pos a posição onde foi efetuado o tiro
      */
     @Override
     public void shoot(IPosition pos) {
@@ -250,15 +247,13 @@ public abstract class Ship implements IShip {
         }
     }
 
-
     /**
      * Retorna uma representação em texto do navio (categoria, orientação e posição).
-     * 
+     *
      * @return string descritiva do navio
      */
     @Override
     public String toString() {
         return "[" + category + " " + bearing + " " + pos + "]";
     }
-
 }
