@@ -1,5 +1,9 @@
 # Discoveries Battleship Game
 
+**Aplicação Online (SnapDeploy):** [https://battleship-game-bca1b.containers.snapdeploy.app](https://battleship-game-bca1b.containers.snapdeploy.app)
+
+---
+
 ### LETI - ISCTE
 
 | Número | Nome |
