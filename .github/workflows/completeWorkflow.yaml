@@ -39,7 +39,7 @@ jobs:
       - name: Run unit tests
         run: mvn test
 
-      # 6. Validar qualidade do código
+      # 6. Validar qualidade do código no SonarQube Cloud
       - name: SonarQube Cloud Scan
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -70,13 +70,17 @@ jobs:
           push: true
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/battleship-game:latest
 
-      # 10. Gerar documentação
+      # 10. Gerar documentação (preservando o index.html apelativo)
       - name: Build Maven Site
-        run: mvn site
+        run: |
+          cp docs/index.html /tmp/custom-index.html
+          mvn site
+          cp /tmp/custom-index.html docs/index.html
 
-      # 11. Publicar documentação
+      # 11. Publicar documentação no GitHub Pages (ramo gh-pages)
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./target/site
+          publish_dir: ./docs
+          publish_branch: gh-pages
